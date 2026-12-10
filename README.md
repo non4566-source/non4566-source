@@ -1,99 +1,35 @@
-# non4566-source
+# 김영민
 
-**Small Python tools for engineering work that has to be reproducible.**
+**건축시공 관리 · 현장 업무 자동화**
 
-I build command-line tools that turn hand-waved numbers and files into something
-you can re-run and check: backtests that charge real fees, quantity take-offs
-that show their wastage rates, and `.env` files that are validated against a
-schema before they reach a server. One command to start, tests included, no
-service to sign up for.
+현장에서 반복되는 정산 대조, 하자 집계, 도면·물량 정리를 직접 스크립트와 작은 도구로 만들어 쓰는 기록을 모아 둡니다.
 
-## What I work on
+> Construction site manager turning repetitive site paperwork — settlement comparison and defect tracking — into simple tools.
 
-- **Algorithmic trading, honestly measured** — backtesting Upbit KRW spot
-  strategies with fees, slippage, an out-of-sample split and a BTC regime filter,
-  so a strategy that only works in an uptrend stops pretending otherwise.
-- **Construction engineering automation** — quantity take-off, wastage and
-  per-part reporting for Korean building sites (concrete, formwork, rebar,
-  finishes), as a library and a CLI.
-- **Environment safety** — `.env` files checked against the schema written in
-  `.env.example`, so missing keys, mistyped ports and undocumented variables fail
-  in CI instead of on deploy day.
-- **Python CLI tools** — standard library first, predictable output formats
-  (Markdown / CSV / JSON), tests from day one.
+## 프로젝트
 
-## Projects
+예시 데이터는 모두 가상 자료이며, 실제 회사·현장·업체·단가와는 무관합니다.
 
-### [upbit-oos-backtester](https://github.com/non4566-source/upbit-oos-backtester)
+### 1. 협력업체 정산·기성 내역 비교 자동화
 
-Cost-aware out-of-sample backtester for Upbit KRW spot strategies.
-0.05% fee per side + configurable slippage, risk-equal position sizing,
-stop/target/time-stop, BTC EMA regime gate with per-regime reporting, and
-acceptance gates (profit factor, expectancy, trade count) before paper trading.
-No API keys needed for the demo.
+[`subcontractor-settlement-diff`](https://github.com/non4566-source/subcontractor-settlement-diff) · Python · openpyxl
 
-```bash
-python -m upbit_oos.cli --demo
-```
+계약 내역서와 기성 청구 내역서를 품목 단위로 대조해 단가·수량·금액 차이, 누락 및 계약외 항목을 자동으로 추려 주는 스크립트입니다.
 
-`Python` · `pytest` · `GitHub Actions` · no runtime dependencies
+- 업체별 계약/청구 파일 자동 매칭 (CSV·Excel, CP949/UTF-8 지원)
+- 판정 6종(정상 / 수량변경 / 단가변경 / 수량·단가변경 / 미청구 / 계약외 청구) 및 검토 포인트 자동 생성
+- 요약·상세비교·이슈목록 3개 시트가 담긴 `settlement_summary.xlsx` 및 `report.md` 출력
 
-### [k-const-qty](https://github.com/non4566-source/k-const-qty)
+### 2. 사전점검 하자 처리 현황 대시보드
 
-Quantity take-off and wastage calculator for Korean building construction.
-Concrete volume, formwork contact area, rebar weight (`d²/162.2` kg/m), tile and
-block counts, mortar volume — per part, with field-typical wastage rates and
-Markdown/CSV/JSON export.
+[`defect-inspection-dashboard`](https://github.com/non4566-source/defect-inspection-dashboard) · Python · HTML/CSS/JS
 
-```bash
-python -m k_const_qty demo
-```
+사전점검 하자 목록을 읽어 공종별 처리율, 미처리 잔여, 지연 건수를 한 화면으로 정리해 주는 단일 HTML 대시보드 생성 도구입니다.
 
-`Python` · `pytest` · `GitHub Actions` · no runtime dependencies
+- 공종별 처리율 막대, 상태 분포 차트, 지연 TOP 5, 업체별 잔여 현황 시각화
+- 공종·상태·업체·동 필터 및 검색 기능 포함 (외부 라이브러리 없이 로컬에서 바로 실행)
 
-### [envguard](https://github.com/non4566-source/envguard)
+## 사용 툴
 
-Zero-dependency CLI that validates `.env` against the rules written into
-`.env.example`. Inline annotations (`@required`, `@optional`,
-`@type:int|float|bool|url|email`, `@regex:<pattern>`) catch missing keys, empty
-required values, duplicate keys and type mismatches; `--strict` also flags
-variables nobody documented. `envguard sync` writes a redacted `.env.example`
-from a real `.env`, so secrets stay out of the template. Predictable exit codes
-(`0` pass, `1` validation error, `2` file/usage error) and `--format json` for CI.
-
-```bash
-pip install -e .
-envguard check --strict --format json
-```
-
-`Python` · `unittest` · `GitHub Actions` · standard library only · pre-commit hook
-
-## How I build
-
-1. **Costs and assumptions first.** A strategy or a quantity is only as good as
-   the fees, wastage and edge cases it accounts for. Those are explicit inputs,
-   never hidden defaults.
-2. **Tests before features.** Every formula and every exit rule has a test that
-   pins the number, including the ugly cases (gap through a stop, float noise
-   adding a whole tile, a port typed as `abc`).
-3. **Boring dependencies.** Standard library unless something really earns its
-   place. If it needs a network call to demo, it is not finished.
-4. **Readable output.** A table you can paste into a report, and a JSON file you
-   can diff.
-
-## Currently
-
-Maintaining the three projects above and using them on real work. Bug reports and
-small, tested pull requests are welcome as issues on any of the repositories.
-
-## Contact
-
-Open an issue on any repository — that is the fastest way to reach me.
-
-All projects are MIT licensed.
-
----
-
-간단히: 실제 비용을 반영한 백테스트, 건축 물량산출, `.env` 스키마 검사를 설치 후
-바로 실행되는 작은 Python CLI로 만듭니다. 각 저장소의 `README`에 사용법과 계산
-기준을 정리해 두었습니다.
+- **BIM · 도면**: Revit, Navisworks, AutoCAD
+- **업무 · 자동화**: Python, Excel, Git/GitHub
